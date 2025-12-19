@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Night Bite Nugget Catch</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #111;
+  color: #fff;
+  text-align: center;
+}
+
+#game {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 🔥 NIGHT BITE WATERMARK */
+#game::before {
+  content: "NIGHT BITE  NIGHT BITE  NIGHT BITE";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-20deg);
+  font-size: 12vw;
+  font-weight: bold;
+  color: rgba(255,255,255,0.05);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.nugget {
+  position: absolute;
+  top: -60px;
+  font-size: 8vw;
+  max-font-size: 60px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#info {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  font-size: 4vw;
+}
+
+#overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+button {
+  padding: 12px 20px;
+  font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+  <div id="info">Caught: <span id="count">0</span> / 30</div>
+</div>
+
+<div id="overlay"></div>
+
+<script>
+let caught = 0;
+let speed = 2000;
+let gameInterval;
+
+const game = document.getElementById("game");
+const countEl = document.getElementById("count");
+const overlay = document.getElementById("overlay");
+
+/* 🔥 50 FIXED COUPON CODES (10% OFF) */
+const couponCodes = [
+  "NB10-A1","NB10-A2","NB10-A3","NB10-A4","NB10-A5",
+  "NB10-B1","NB10-B2","NB10-B3","NB10-B4","NB10-B5",
+  "NB10-C1","NB10-C2","NB10-C3","NB10-C4","NB10-C5",
+  "NB10-D1","NB10-D2","NB10-D3","NB10-D4","NB10-D5",
+  "NB10-E1","NB10-E2","NB10-E3","NB10-E4","NB10-E5",
+  "NB10-F1","NB10-F2","NB10-F3","NB10-F4","NB10-F5",
+  "NB10-G1","NB10-G2","NB10-G3","NB10-G4","NB10-G5",
+  "NB10-H1","NB10-H2","NB10-H3","NB10-H4","NB10-H5",
+  "NB10-I1","NB10-I2","NB10-I3","NB10-I4","NB10-I5"
+];
+let couponIndex = 0;
+
+/* SPEED CONTROL */
+function updateSpeed() {
+  if (caught >= 25) speed = 700;
+  else if (caught >= 20) speed = 900;
+  else if (caught >= 10) speed = 1300;
+
+  clearInterval(gameInterval);
+  gameInterval = setInterval(dropNugget, speed);
+}
+
+/* DROP NUGGET */
+function dropNugget() {
+  const nugget = document.createElement("div");
+  nugget.className = "nugget";
+  nugget.innerText = "🍗";
+
+  nugget.style.left = Math.random() * (window.innerWidth - 50) + "px";
+  game.appendChild(nugget);
+
+  let top = -60;
+  let fallSpeed = 5 + caught * 0.25;
+
+  const fall = setInterval(() => {
+    top += fallSpeed;
+    nugget.style.top = top + "px";
+
+    if (top > window.innerHeight) {
+      clearInterval(fall);
+      endGame(false);
+    }
+  }, 20);
+
+  nugget.addEventListener("click", () => catchNugget(fall, nugget));
+  nugget.addEventListener("touchstart", () => catchNugget(fall, nugget));
+}
+
+/* CATCH */
+function catchNugget(fall, nugget) {
+  clearInterval(fall);
+  nugget.remove();
+  caught++;
+  countEl.innerText = caught;
+  updateSpeed();
+  if (caught === 30) endGame(true);
+}
+
+/* START */
+function startGame() {
+  gameInterval = setInterval(dropNugget, speed);
+}
+
+/* END GAME – WHATSAPP ALWAYS OPENS */
+function endGame(win) {
+  clearInterval(gameInterval);
+  overlay.style.display = "flex";
+
+  let message = "";
+
+  if (win && couponIndex < couponCodes.length) {
+    const code = couponCodes[couponIndex++];
+    overlay.innerHTML = `
+      <h1>🎉 YOU WON 🎉</h1>
+      <p>Night Bite 10% OFF Coupon</p>
+      <h2>${code}</h2>
+      <p>Opening WhatsApp...</p>
+    `;
+
+    message = `Hi Night Bite! 🎉
+I won the 30 Nugget Challenge 🍗
+My 10% OFF Code: ${code}
+
+Type your Order 👇🏻`;
+
+  } else {
+    overlay.innerHTML = `
+      <h1>${win ? "🎉 YOU WON" : "❌ GAME OVER"}</h1>
+      <p>Order something tasty 😋</p>
+      <p>Opening WhatsApp...</p>
+    `;
+
+    message = `Hi Night Bite!
+I just played the Nugget Catch Game 🍗
+
+Type your Order 👇🏻`;
+  }
+
+  setTimeout(() => {
+    window.location.href =
+      "https://wa.me/917738628567?text=" +
+      encodeURIComponent(message);
+  }, 2000);
+}
+
+startGame();
+</script>
+
+</body>
+</html>
